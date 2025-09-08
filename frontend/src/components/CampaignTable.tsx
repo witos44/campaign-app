@@ -12,7 +12,7 @@ export default function CampaignTable({ campaigns }: Props) {
   const [filterObjective, setFilterObjective] = useState<string>("");
   const [search, setSearch] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const itemsPerPage = 10;
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10);
 
   const navigate = useNavigate();
 
@@ -35,7 +35,8 @@ export default function CampaignTable({ campaigns }: Props) {
     });
 
   // Pagination
-  const totalPages = Math.ceil(filteredAndSortedCampaigns.length / itemsPerPage);
+  const totalRecords = filteredAndSortedCampaigns.length;
+  const totalPages = Math.ceil(totalRecords / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedCampaigns = filteredAndSortedCampaigns.slice(
     startIndex,
@@ -135,27 +136,57 @@ export default function CampaignTable({ campaigns }: Props) {
         </table>
       </div>
 
-      {/* Pagination Controls */}
-      <div className="flex justify-between items-center mt-4">
-        <button
-          className="px-4 py-2 border rounded disabled:opacity-50"
-          onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-          disabled={currentPage === 1}
-        >
-          Prev
-        </button>
-
-        <span className="text-sm">
-          Page {currentPage} of {totalPages || 1}
+      {/* Pagination Controls + Record Info */}
+      <div className="flex flex-col md:flex-row justify-between items-center mt-4 gap-2">
+        {/* Record count info */}
+        <span className="text-sm text-gray-600">
+          {totalRecords > 0
+            ? `Showing ${startIndex + 1}–${Math.min(
+                startIndex + itemsPerPage,
+                totalRecords
+              )} of ${totalRecords} campaigns`
+            : "No campaigns found"}
         </span>
 
-        <button
-          className="px-4 py-2 border rounded disabled:opacity-50"
-          onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-          disabled={currentPage === totalPages || totalPages === 0}
-        >
-          Next
-        </button>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-sm">Rows per page:</span>
+            <select
+              className="border rounded p-1"
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              className="px-3 py-1 border rounded disabled:opacity-50"
+              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              Prev
+            </button>
+
+            <span className="text-sm">
+              Page {currentPage} of {totalPages || 1}
+            </span>
+
+            <button
+              className="px-3 py-1 border rounded disabled:opacity-50"
+              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+              disabled={currentPage === totalPages || totalPages === 0}
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
